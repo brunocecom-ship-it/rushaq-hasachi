@@ -81,6 +81,9 @@ p{margin:0;font-size:10px;line-height:1.8;max-width:620px;color:#94b0c2}
 .unlock{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px;background:#29366f;box-shadow:inset 4px 4px 0 #3b5dc9,inset -4px -4px 0 #1a1c2c,0 0 0 4px #73eff7}
 .unlock img{width:72px;height:96px;image-rendering:pixelated}.unlock h3{margin:0;font-size:14px;font-weight:normal;color:#73eff7}
 @media(max-width:900px){.tree{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){.tree{grid-template-columns:minmax(0,1fr)}}
+.btn.trap{background:#b13e53;font-size:10px;box-shadow:inset -4px -4px 0 #5d275d,inset 4px 4px 0 #ef7d57,0 0 0 4px #1a1c2c;animation:wob 1.2s infinite}
+@keyframes wob{0%,100%{transform:rotate(-2deg) scale(1)}50%{transform:rotate(2deg) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.btn.trap{animation:none}}
 .ctlinfo{display:grid;grid-template-columns:auto auto;gap:6px 14px;font-size:8px;color:#94b0c2;text-align:left}
 .ctlinfo b{color:#f4f4f4;font-weight:normal}
 </style>
@@ -103,6 +106,7 @@ p{margin:0;font-size:10px;line-height:1.8;max-width:620px;color:#94b0c2}
   <p>O demônio Morvath levou Pauliane e o pequeno Dante pro fundo do abismo. Menow, pai e marido, vai descer até lá buscar os dois.</p>
   <div class="row"><button class="btn g" id="bStart">JOGAR</button><button class="btn" data-tree>HABILIDADES</button><button class="btn s" id="bStory">HISTÓRIA</button></div>
   <p id="tLv" style="color:#a7f070"></p>
+  <button class="btn trap" id="bTrap">CLICA AQUI MANOOOW</button>
   <div class="ctlinfo" id="ctlInfo"></div>
   <p id="best"></p>
 </div>
@@ -120,6 +124,11 @@ p{margin:0;font-size:10px;line-height:1.8;max-width:620px;color:#94b0c2}
   <div class="row"><button class="btn g" id="bQYes">ACEITAR</button><button class="btn s" id="bQNo">RECUSAR</button></div>
 </div>
 
+<div class="scr dead" id="sTrap">
+  <h1>HAHAHA<br>CAIU NA ARMADILHA!</h1>
+  <p style="color:#f4f4f4">Todo o seu progresso foi pro abismo junto com o Morvath: XP, árvore, Farah, Pesadelo e recordes. Bem-vindo de volta ao nível 0, MANOOOW.</p>
+  <button class="btn g" id="bTrapOk">COMEÇAR DO ZERO</button>
+</div>
 <div class="scr" id="sPath">
   <h2 id="pTitle">Escolha o caminho</h2>
   <div class="cards" id="pcards"></div>
@@ -802,7 +811,7 @@ function draw(){
 }
 
 /* ---------- telas ---------- */
-const scrs=['sTitle','sChoice','sPause','sDead','sWin','sTree','sWeap','sQuest','sPath','sShop','sGame'];
+const scrs=['sTrap','sTitle','sChoice','sPause','sDead','sWin','sTree','sWeap','sQuest','sPath','sShop','sGame'];
 function show(id){for(const s of scrs)$(s).classList.toggle('on',s===id);const playing=!id&&state==='play';$('ctl').classList.toggle('on',playing&&touchUI);$('topb').classList.toggle('on',playing);for(const k in keys)keys[k]=0;if(P)P.chg=0;for(const k in edge)edge[k]=0;uiBtns()}
 let touchUI=('ontouchstart' in window)||matchMedia('(pointer:coarse)').matches;
 function depth(){return biome*(NR+1)+room+1}
@@ -999,6 +1008,12 @@ $('bTreeBack').onclick=()=>{show(treeBack);if(treeBack==='sTitle'){$('best').tex
 for(const b of document.querySelectorAll('[data-tree]'))b.onclick=()=>openTree(b.closest('.scr').id);
 function lvLine(){const pf=ptsFree();return'Menow nível '+LV()+(pf?' · '+pf+' ponto'+(pf>1?'s':'')+' de habilidade pra gastar':'')}
 $('tLv').textContent=lvLine();
+$('bTrap').onclick=()=>{audioInit();try{const bak={};for(const k of['menow_meta','menow_best','menow_wp','menow_nm'])bak[k]=localStorage.getItem(k);localStorage.setItem('menow_bak',JSON.stringify(bak));for(const k of['menow_meta','menow_best','menow_wp','menow_nm'])localStorage.removeItem(k)}catch(e){}
+ META={xp:0,sp:{},nmMax:0};best={depth:0,runs:0,wins:0};lastNM=0;lastW='espada';
+ [392,330,262,196,131].forEach((f,i)=>tone(f,0.25,'sawtooth',0.07,0,i*0.18));[880,988,880,988,880].forEach((f,i)=>tone(f,0.08,'square',0.04,0,1+i*0.1));show('sTrap')};
+$('bTrapOk').onclick=()=>{$('best').textContent=bestLine();$('tLv').textContent=lvLine();show('sTitle')};
+function undoTrap(){try{if(location.hash==='#desfazer'){const b=JSON.parse(localStorage.getItem('menow_bak')||'null');history.replaceState(null,'',location.pathname+location.search);if(b){for(const k in b)if(b[k]!==null)localStorage.setItem(k,b[k]);localStorage.removeItem('menow_bak');location.reload()}}}catch(e){}}
+undoTrap();addEventListener('hashchange',undoTrap);
 
 /* ---------- entrada ---------- */
 const KM={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyZ:'jump',Space:'jump',ArrowUp:'jump',KeyW:'jump',KeyX:'atk',KeyJ:'atk',KeyC:'dash',KeyK:'dash',ShiftLeft:'dash',ShiftRight:'dash'};
