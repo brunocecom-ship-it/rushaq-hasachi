@@ -501,8 +501,8 @@ function genRoom(){
   for(let k=0;k<np;k++){const px=9+ri(cols-20),len=3+ri(3);let base=9;for(let i=0;i<len;i++)if(gh[px+i]!==99)base=Math.min(base,gh[px+i]);const py=base-(rnd()<0.5?2:3);
    if(py>=2)for(let i=0;i<len;i++)if(grid[py][px+i]===0&&grid[py+1][px+i]===0)grid[py][px+i]=2}
   door={x:(cols-3)*T,y:gh[cols-3]*T-24,w:16,h:24};
-  const n=Math.round((10+room*3+biome*3)*(roomType==='perigo'?1.4:1));const types=[['slime','slime','slime','bat','bat','imp','goblin','goblin','healer'],['slime','bat','skel','imp','goblin','siren','siren','healer','golemm'],['slime','bat','imp','skel','golemm','golemm','siren','goblin','healer'],['bat','imp','siren','golemm','healer']][biome];let heal=0;
-  for(let i=0;i<n;i++){let t=types[ri(types.length)];if(t==='healer'&&++heal>2)t='slime';let tx=12+Math.floor((cols-18)*(i+rnd()*0.8)/n);let tries=0;while(gh[tx]===99&&tries++<10)tx++;if(gh[tx]===99)continue;
+  const n=Math.round((10+room*3+biome*3)*2*(roomType==='perigo'?1.4:1));const types=[['slime','slime','slime','bat','bat','imp','goblin','goblin','healer'],['slime','bat','skel','imp','goblin','siren','siren','healer','golemm'],['slime','bat','imp','skel','golemm','golemm','siren','goblin','healer'],['bat','imp','siren','golemm','healer']][biome];let heal=0;
+  for(let i=0;i<n;i++){let t=types[ri(types.length)];if(t==='healer'&&++heal>3)t='slime';let tx=12+Math.floor((cols-18)*(i+rnd()*0.8)/n);let tries=0;while(gh[tx]===99&&tries++<10)tx++;if(gh[tx]===99)continue;
    const y=isAir(t)?24+ri(46):gh[tx]*T;enemies.push(mkE(t,tx*T+2,y))}
   ambX=0;ambW=0;if(room>=1&&(roomType==='perigo'||NM>=8||rnd()<0.3))ambX=Math.floor(cols*T*(0.45+rnd()*0.2));
  }
@@ -745,7 +745,7 @@ function updateCoins(){for(const c of coinsL){c.l--;const dx=P.x+5-(c.x+3),dy=P.
  coinsL=coinsL.filter(c=>c.l>0)}
 function updateParts(){for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.l--}parts=parts.filter(p=>p.l>0);for(const t of texts){t.y-=0.4;t.l--}texts=texts.filter(t=>t.l>0)}
 
-function spawnWave(){const types=[['slime','bat','imp','goblin'],['slime','bat','skel','imp','goblin','siren'],['bat','imp','skel','slime','golemm','siren','goblin']][Math.min(2,biome)];const n=5+biome+(roomType==='perigo'?2:0);
+function spawnWave(){const types=[['slime','bat','imp','goblin'],['slime','bat','skel','imp','goblin','siren'],['bat','imp','skel','slime','golemm','siren','goblin']][Math.min(2,biome)];const n=(5+biome+(roomType==='perigo'?2:0))*2;
  for(let i=0;i<n;i++){const t=types[ri(types.length)],x=clamp(cam+20+rnd()*(W-40),T*2,cols*T-T*3);const air=isAir(t);const e=mkE(t,x,air?20+ri(40):10);if(!air){e.y=-10-ri(30);e.vy=0}e.awake=true;enemies.push(e);burst(x,air?e.y:10,8,'#b13e53',1.5)}shake=4}
 function step(){
  frame++;if(bannerT>0)bannerT--;if(flash>0)flash--;
